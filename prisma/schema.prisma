@@ -96,14 +96,15 @@ model Payment {
 }
 
 model Supplier {
-  id          Int      @id @default(autoincrement())
-  name        String
-  contactName String?
-  phone       String
-  email       String?
-  address     String?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id             Int             @id @default(autoincrement())
+  name           String
+  contactName    String?
+  phone          String
+  email          String?
+  address        String?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  stockMovements StockMovement[]
 }
 
 enum StockMovementType {
@@ -124,6 +125,8 @@ model StockMovement {
   stockAfter  Int
   reference   String?
   supplier    String?
+  supplierId  Int?
+  supplierRef Supplier?         @relation(fields: [supplierId], references: [id])
   note        String?
   movedAt     DateTime          @default(now())
   userId      Int
@@ -134,15 +137,25 @@ model StockMovement {
   @@index([movedAt])
 }
 
+model StoreSetting {
+  id          Int      @id @default(1)
+  name        String
+  address     String?
+  phone       String?
+  email       String?
+  receiptNote String?
+  updatedAt   DateTime @updatedAt
+}
+
 enum BackupType {
   Download
   Restore
 }
 
 model BackupHistory {
-  id        Int         @id @default(autoincrement())
+  id        Int        @id @default(autoincrement())
   action    BackupType
   fileSize  Int
   userId    Int
-  createdAt DateTime    @default(now())
+  createdAt DateTime   @default(now())
 }

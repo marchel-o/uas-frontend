@@ -1,14 +1,25 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { getCurrentUser } from "@/lib/auth";
+
+const userSelect = { select: { id: true, name: true, username: true } };
 
 export async function POST(request: NextRequest) {
+  const sessionUser = await getCurrentUser();
+
+  if (!sessionUser) {
+    return NextResponse.json(
+      { success: false, message: "Silakan login terlebih dahulu" },
+      { status: 401 }
+    );
+  }
+
   try {
     const body = await request.json();
 
-    const { userId, items, method, amountPaid } = body;
+    const { items, method, amountPaid } = body;
 
     if (
-      !userId ||
       !Array.isArray(items) ||
       items.length === 0 ||
       !method ||
@@ -21,14 +32,6 @@ export async function POST(request: NextRequest) {
     }
 
     const result = await prisma.$transaction(async (tx) => {
-      const user = await tx.user.findUnique({
-        where: { id: Number(userId) },
-      });
-
-      if (!user) {
-        throw new Error("Kasir tidak ditemukan");
-      }
-
       const productIds = [...new Set(items.map((item: any) => Number(item.productId)))];
 
       const products = await tx.product.findMany({
@@ -86,7 +89,7 @@ export async function POST(request: NextRequest) {
       const transaction = await tx.transaction.create({
         data: {
           invoice,
-          userId: user.id,
+          userId: sessionUser.id,
           total,
           items: {
             create: transactionItems,
@@ -106,7 +109,7 @@ export async function POST(request: NextRequest) {
             },
           },
           payment: true,
-          user: true,
+          user: userSelect,
         },
       });
 
@@ -147,7 +150,6 @@ export async function POST(request: NextRequest) {
                 error instanceof Error
                 ? error.message
                 : "Gagal membuat transaksi",
-            stack: error instanceof Error ? error.stack : null,
             },
             { status: 400 }
         );
@@ -155,10 +157,19 @@ export async function POST(request: NextRequest) {
 }
 
 export async function GET() {
+  const sessionUser = await getCurrentUser();
+
+  if (!sessionUser) {
+    return NextResponse.json(
+      { success: false, message: "Silakan login terlebih dahulu" },
+      { status: 401 }
+    );
+  }
+
   try {
     const transactions = await prisma.transaction.findMany({
       include: {
-        user: true,
+        user: userSelect,
         items: {
           include: {
             product: true,

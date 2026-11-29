@@ -97,10 +97,9 @@ export async function findProducts(tx: Prisma.TransactionClient, items: ItemInpu
   });
 }
 
-export function pickProduct<T extends { id: number; sku: string; name: string }>(
-  products: T[],
-  item: ItemInput
-): T {
+export function pickProduct<
+  T extends { id: number; sku: string; name: string; isActive: boolean }
+>(products: T[], item: ItemInput): T {
   const product = products.find(
     (p) =>
       (item.productId !== undefined && p.id === item.productId) ||
@@ -109,6 +108,12 @@ export function pickProduct<T extends { id: number; sku: string; name: string }>
 
   if (!product) {
     throw new StockError(`Barang tidak ditemukan (${item.sku ?? item.productId})`);
+  }
+
+  if (!product.isActive) {
+    throw new StockError(
+      `Produk "${product.name}" sudah tidak aktif, aktifkan kembali terlebih dahulu`
+    );
   }
 
   return product;

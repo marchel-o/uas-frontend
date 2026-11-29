@@ -17,6 +17,7 @@ export default function PaymentPage() {
     const [cart, setCart] = useState<CartItem[]>([]);
     const [amountPaid, setAmountPaid] = useState("");
     const [method, setMethod] = useState("cash");
+    const [submitting, setSubmitting] = useState(false);
 
     useEffect(() => {
         const savedCart = localStorage.getItem("cart");
@@ -40,6 +41,10 @@ export default function PaymentPage() {
     const paymentValid = cart.length > 0 && amountPaid !== "" && Number(amountPaid) >= total;
 
     const handlePayment = async () => {
+        if (submitting) return;
+
+        setSubmitting(true);
+
         try {
             const response = await fetch("/api/transactions", {
                 method: "POST", headers: {
@@ -47,7 +52,6 @@ export default function PaymentPage() {
                 },
 
                 body: JSON.stringify({
-                    userId: 1,
                     items: cart.map((item) => ({
                         productId: item.id,
                         quantity: item.quantity,
@@ -66,6 +70,7 @@ export default function PaymentPage() {
 
             window.location.href = "/main/success";
         } catch (error) {
+            setSubmitting(false);
             alert(
                 error instanceof Error ? error.message: "Terjadi kesalahan"
             );
@@ -132,8 +137,8 @@ export default function PaymentPage() {
                         </p>
                     )}
 
-                    <button onClick={handlePayment} disabled={!paymentValid} className="w-full bg-red-700 text-white rounded-xl p-4 font-bold hover:bg-red-800 transition disabled:bg-gray-400 disabled:cursor-not-allowed">
-                        Proses pembayaran
+                    <button onClick={handlePayment} disabled={!paymentValid || submitting} className="w-full bg-red-700 text-white rounded-xl p-4 font-bold hover:bg-red-800 transition disabled:bg-gray-400 disabled:cursor-not-allowed">
+                        {submitting ? "Memproses..." : "Proses pembayaran"}
                     </button>
 
                     <Link href="/main/cart" className="block text-center text-sm border bg-red-700 rounded-xl p-2 mt-2 text-gray-200 hover:bg-red-800">Kembali ke keranjang</Link>
