@@ -51,8 +51,12 @@ export function ProductForm({ productId, initial }: ProductFormProps) {
     const [loadingCategories, setLoadingCategories] = useState(true)
     const [saving, setSaving] = useState(false)
     const [error, setError] = useState("")
+    const [failedImage, setFailedImage] = useState("")
 
     const isEdit = productId !== undefined
+    const imageUrl = form.image.trim()
+    const previewable = imageUrl !== "" && isValidImageUrl(imageUrl)
+    const imageFailed = previewable && failedImage === imageUrl
 
     useEffect(() => {
         async function fetchCategories() {
@@ -303,6 +307,20 @@ export function ProductForm({ productId, initial }: ProductFormProps) {
                             value={form.image}
                             onChange={(e) => setField("image", e.target.value)}
                         />
+
+                        {previewable && !imageFailed && (
+                            <img
+                                src={imageUrl}
+                                alt="Preview gambar produk"
+                                referrerPolicy="no-referrer"
+                                onError={() => setFailedImage(imageUrl)}
+                                className="mt-2 w-20 h-20 object-cover rounded-lg border border-[var(--border)]"
+                            />
+                        )}
+
+                        {imageFailed && (
+                            <p className="mt-2 text-sm text-orange-600">Gambar gagal dimuat, periksa kembali URL gambar</p>
+                        )}
                     </div>
                 </div>
 
