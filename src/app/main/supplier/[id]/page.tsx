@@ -55,12 +55,20 @@ export default async function SupplierDetailPage({
           </div>
         ))}
       </dl>
-      <Link
-        href={`/main/supplier/${supplier.id}/riwayat`}
-        className="inline-flex w-fit items-center rounded-lg bg-[var(--primary)] px-4 py-2 text-sm font-medium text-[var(--text-light)] hover:bg-[var(--primary-hover)] transition-all"
-      >
-        Lihat riwayat pembelian
-      </Link>
+      <div className="flex flex-wrap gap-3">
+        <Link
+          href={`/main/supplier/${supplier.id}/riwayat`}
+          className="inline-flex items-center rounded-lg bg-[var(--primary)] px-4 py-2 text-sm font-medium text-[var(--text-light)] hover:bg-[var(--primary-hover)] transition-all"
+        >
+          Lihat riwayat pembelian
+        </Link>
+        <Link
+          href={`/main/supplier/${supplier.id}/edit`}
+          className="inline-flex items-center rounded-lg border border-[var(--primary)] px-4 py-2 text-sm font-medium text-[var(--primary)] hover:bg-gray-100 transition-all"
+        >
+          Edit supplier
+        </Link>
+      </div>
     </>
   );
 }

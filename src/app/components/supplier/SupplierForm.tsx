@@ -4,10 +4,13 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
-type Values = Record<"name" | "contactName" | "phone" | "email" | "address", string>;
+export type SupplierValues = Record<
+  "name" | "contactName" | "phone" | "email" | "address",
+  string
+>;
 
 const fields: {
-  name: keyof Values;
+  name: keyof SupplierValues;
   label: string;
   placeholder: string;
   type?: string;
@@ -21,10 +24,10 @@ const fields: {
   { name: "address", label: "Alamat", placeholder: "Alamat lengkap supplier", rows: 3 },
 ];
 
-const empty: Values = { name: "", contactName: "", phone: "", email: "", address: "" };
+const empty: SupplierValues = { name: "", contactName: "", phone: "", email: "", address: "" };
 
-function validate(v: Values) {
-  const e: Partial<Values> = {};
+function validate(v: SupplierValues) {
+  const e: Partial<SupplierValues> = {};
   if (!v.name.trim()) e.name = "Nama supplier wajib diisi.";
   if (!v.phone.trim()) e.phone = "Nomor telepon wajib diisi.";
   else if (!/^[0-9+\-\s()]{8,20}$/.test(v.phone.trim()))
@@ -34,10 +37,18 @@ function validate(v: Values) {
   return e;
 }
 
-export default function SupplierForm() {
+type Props = {
+  supplierId?: number;
+  initial?: SupplierValues;
+};
+
+export default function SupplierForm({ supplierId, initial }: Props) {
   const router = useRouter();
-  const [values, setValues] = useState(empty);
-  const [errors, setErrors] = useState<Partial<Values>>({});
+  const isEdit = supplierId !== undefined;
+  const backHref = isEdit ? `/main/supplier/${supplierId}` : "/main/supplier";
+
+  const [values, setValues] = useState<SupplierValues>(initial ?? empty);
+  const [errors, setErrors] = useState<Partial<SupplierValues>>({});
   const [serverError, setServerError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -51,8 +62,8 @@ export default function SupplierForm() {
     setServerError("");
 
     try {
-      const res = await fetch("/api/suppliers", {
-        method: "POST",
+      const res = await fetch(isEdit ? `/api/suppliers/${supplierId}` : "/api/suppliers", {
+        method: isEdit ? "PUT" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(values),
       });
@@ -63,7 +74,7 @@ export default function SupplierForm() {
         return;
       }
 
-      router.push("/main/supplier");
+      router.push(backHref);
       router.refresh();
     } catch {
       setServerError("Tidak dapat terhubung ke server. Coba lagi.");
@@ -113,7 +124,7 @@ export default function SupplierForm() {
 
       <div className="flex items-center justify-end gap-3 pt-2">
         <Link
-          href="/main/supplier"
+          href={backHref}
           className="rounded-lg px-4 py-2 text-sm font-medium text-[var(--text-secondary)] hover:bg-gray-100"
         >
           Batal
@@ -123,7 +134,7 @@ export default function SupplierForm() {
           disabled={loading}
           className="rounded-lg bg-[var(--primary)] px-4 py-2 text-sm font-medium text-[var(--text-light)] hover:bg-[var(--primary-hover)] transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
         >
-          {loading ? "Menyimpan..." : "Simpan supplier"}
+          {loading ? "Menyimpan..." : isEdit ? "Simpan perubahan" : "Simpan supplier"}
         </button>
       </div>
     </form>
