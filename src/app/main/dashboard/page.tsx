@@ -105,7 +105,7 @@ export default async function Dashboard(){
               <p 
                 className={`p-0.5 px-2 text-[.6em] sm:text-[.7em] ${item.percentage.green ? 'bg-green-200 text-green-800' : 'bg-red-200 text-red-800'} rounded text-center font-[550] self-center`}
               >
-                  {Number.isFinite(item.percentage.num) ? `${item.percentage.green ? "+" : "-"}${item.percentage.text}` : "Belum Ada Pembanding"}
+                  {Number.isFinite(item.percentage.num) ? `${item.percentage.green ? "+" : ""}${item.percentage.text}` : "Belum Ada Pembanding"}
               </p>
             </div>
           </div>
