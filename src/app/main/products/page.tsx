@@ -12,6 +12,7 @@ type Product = {
     sku: string
     price: number | string
     stock: number
+    image: string | null
     isActive: boolean
     category: { id: number; name: string }
 }
@@ -33,6 +34,7 @@ export default function Products() {
     const [error, setError] = useState("")
     const [actionError, setActionError] = useState("")
     const [restoringId, setRestoringId] = useState<number | null>(null)
+    const [failedImages, setFailedImages] = useState<Set<number>>(new Set())
 
     const [deleteTarget, setDeleteTarget] = useState<Product | null>(null)
     const [deleting, setDeleting] = useState(false)
@@ -294,9 +296,21 @@ export default function Products() {
                             <React.Fragment key={product.id}>
                                 <div className="flex flex-col sm:flex-row sm:items-center gap-3 mx-2">
                                     <div className="flex items-center gap-3 min-w-0 sm:flex-1">
-                                        <div className="p-2.5 bg-red-50 text-[var(--primary)] rounded-xl shrink-0">
-                                            <Box size={20} />
-                                        </div>
+                                        {product.image && !failedImages.has(product.id) ? (
+                                            <img
+                                                src={product.image}
+                                                alt={product.name}
+                                                referrerPolicy="no-referrer"
+                                                onError={() =>
+                                                    setFailedImages((prev) => new Set(prev).add(product.id))
+                                                }
+                                                className="w-[2.5rem] h-[2.5rem] object-cover rounded-xl shrink-0"
+                                            />
+                                        ) : (
+                                            <div className="p-2.5 bg-red-50 text-[var(--primary)] rounded-xl shrink-0">
+                                                <Box size={20} />
+                                            </div>
+                                        )}
 
                                         <div className="min-w-0 flex-1">
                                             <div className="flex items-center gap-2 min-w-0">

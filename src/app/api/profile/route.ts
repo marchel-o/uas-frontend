@@ -1,18 +1,26 @@
-import { requireAuth } from "@/lib/auth";
+import { getCurrentUser } from "@/lib/auth";
 import { NextResponse } from "next/server";
 
 export async function GET() {
-  try {
-    const userData = await requireAuth();
-    
-    return NextResponse.json({
-      success: true,
-      data: userData,
-    });
-  } catch (error) {
+  const user = await getCurrentUser();
+
+  if (!user) {
     return NextResponse.json(
-      { success: false, message: "Gagal mengambil data user" },
-      { status: 500 }
+      { success: false, message: "Silakan login terlebih dahulu" },
+      { status: 401 }
     );
   }
+
+  return NextResponse.json({
+    success: true,
+    data: {
+      id: user.id,
+      name: user.name,
+      username: user.username,
+      role: user.role,
+      phone: user.phone,
+      avatar: user.avatar,
+      createdAt: user.createdAt,
+    },
+  });
 }

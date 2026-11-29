@@ -52,14 +52,7 @@ export async function seedProducts(
 
     const record = await prisma.product.upsert({
       where: { sku: product.sku },
-      update: {
-        name: product.name,
-        buyPrice: product.buyPrice,
-        price: product.price,
-        stock: product.stock,
-        isActive: product.isActive ?? true,
-        categoryId,
-      },
+      update: {},
       create: {
         name: product.name,
         sku: product.sku,
