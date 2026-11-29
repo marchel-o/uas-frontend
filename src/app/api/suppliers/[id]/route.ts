@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { unauthorizedResponse } from "@/lib/api-auth";
 
 type Context = { params: Promise<{ id: string }> };
 
@@ -10,6 +11,8 @@ async function getId(context: Context) {
 }
 
 export async function GET(_request: NextRequest, context: Context) {
+  const denied = await unauthorizedResponse();
+  if (denied) return denied;
   try {
     const id = await getId(context);
     if (!id) {
@@ -39,6 +42,8 @@ export async function GET(_request: NextRequest, context: Context) {
 }
 
 export async function PUT(request: NextRequest, context: Context) {
+  const denied = await unauthorizedResponse();
+  if (denied) return denied;
   try {
     const id = await getId(context);
     if (!id) {

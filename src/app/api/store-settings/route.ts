@@ -1,7 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { unauthorizedResponse } from "@/lib/api-auth";
 
 export async function GET() {
+  const denied = await unauthorizedResponse();
+  if (denied) return denied;
   try {
     const setting = await prisma.storeSetting.findUnique({ where: { id: 1 } });
 
@@ -16,6 +19,8 @@ export async function GET() {
 }
 
 export async function PUT(request: NextRequest) {
+  const denied = await unauthorizedResponse();
+  if (denied) return denied;
   try {
     const body = await request.json();
 
