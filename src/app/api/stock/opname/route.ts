@@ -62,10 +62,16 @@ export async function POST(request: NextRequest) {
 
           const product = await tx.product.findUnique({
             where: { id: item.productId },
-            select: { name: true },
+            select: { name: true, isActive: true },
           });
 
           if (!product) throw new StockError("Barang tidak ditemukan");
+
+          if (!product.isActive) {
+            throw new StockError(
+              `Produk "${product.name}" sudah tidak aktif, aktifkan kembali terlebih dahulu`
+            );
+          }
 
           try {
             // Hanya berhasil jika stok masih sama dengan yang dilihat petugas
