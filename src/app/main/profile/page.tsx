@@ -116,7 +116,7 @@ export default function Profile(){
 
       <div className="rounded-xl p-4 bg-[var(--surface)] shadow-lg">
 
-        <div className="md:flex">
+        {/* <div className="md:flex">
           <div className="p-5 bg-red-100 text-[var(--primary)] rounded-full w-fit m-auto md:m-0">
             <User size={32} />
           </div>
@@ -130,11 +130,14 @@ export default function Profile(){
 
             <p className="text-[var(--primary)] text-sm mt-1 font-semibold cursor-pointer">Ubah Foto</p>
           </div>
-        </div>
+        </div> */}
 
-        <div className="w-full h-[.06rem] bg-gray-800 opacity-15 my-6"></div>
+        {/* <div className="w-full h-[.06rem] bg-gray-800 opacity-15 my-6"></div> */}
 
-        <h3 className="font-bold text-[1.05rem] mt-4">Informasi Pribadi</h3>
+        <h3 className="font-bold text-[1.05rem]">Informasi Akun</h3>
+        <p className="text-[var(--text-secondary)] text-sm mt-2">Username</p>
+        <p className="font-semibold">{data.username}</p>
+
         <p className="text-[var(--text-secondary)] text-sm mt-2">Nama</p>
         <p className="font-semibold">{data.name}</p>
 
