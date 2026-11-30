@@ -6,8 +6,8 @@ import { SubmitEvent, useState } from "react";
 export default function Login(){
   const router = useRouter();
 
-  const [username, setUsername] = useState<string>("");
-  const [password, setPassword] = useState<string>("");
+  const [username, setUsername] = useState<string>("admin");
+  const [password, setPassword] = useState<string>("admin123");
   const [error, setError] = useState<string>("");
   const [loading, setLoading] = useState<boolean>(false);
   const [success, setSuccess] = useState<boolean>(false);
